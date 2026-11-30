@@ -1,6 +1,21 @@
-from flask import Flask, render_template
+from flask import Flask, g, render_template
+
+from database.db import DEFAULT_DATABASE, init_db, seed_db
 
 app = Flask(__name__)
+app.config.from_mapping(DATABASE=str(DEFAULT_DATABASE))
+
+
+with app.app_context():
+    init_db()
+    seed_db()
+
+
+@app.teardown_appcontext
+def close_db(_error=None):
+    connection = g.pop("db", None)
+    if connection is not None:
+        connection.close()
 
 
 # ------------------------------------------------------------------ #
