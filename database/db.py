@@ -108,6 +108,24 @@ def create_user(name: str, email: str, password_hash: str) -> int:
     return cursor.lastrowid
 
 
+def get_user_by_email(email: str) -> sqlite3.Row | None:
+    """Return the user matching an email address, if one exists."""
+    connection = get_db()
+    return connection.execute(
+        "SELECT id, name, email, password_hash FROM users WHERE email = ?",
+        (email,),
+    ).fetchone()
+
+
+def get_user_by_id(user_id: int) -> sqlite3.Row | None:
+    """Return the user matching an ID, if one exists."""
+    connection = get_db()
+    return connection.execute(
+        "SELECT id, name, email FROM users WHERE id = ?",
+        (user_id,),
+    ).fetchone()
+
+
 def seed_db(database: str | Path | None = None) -> None:
     """Insert repeatable development data without duplicating existing rows."""
     from werkzeug.security import generate_password_hash
