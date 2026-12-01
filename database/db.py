@@ -94,6 +94,20 @@ def init_db(database: str | Path | None = None) -> None:
         _close_if_standalone(connection, database)
 
 
+def create_user(name: str, email: str, password_hash: str) -> int:
+    """Create a user and return the new user's ID."""
+    connection = get_db()
+    cursor = connection.execute(
+        """
+        INSERT INTO users (name, email, password_hash)
+        VALUES (?, ?, ?)
+        """,
+        (name, email, password_hash),
+    )
+    connection.commit()
+    return cursor.lastrowid
+
+
 def seed_db(database: str | Path | None = None) -> None:
     """Insert repeatable development data without duplicating existing rows."""
     from werkzeug.security import generate_password_hash
